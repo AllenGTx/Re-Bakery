@@ -17,6 +17,22 @@
     }
   </script>
   <style>
+    @font-face {
+      font-family: 'Cream Cake';
+      src: url('/static/assets/fonts/Cream_Cake.otf') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Cream Cake';
+      src: url('/static/assets/fonts/Cream_Cake_Bold.otf') format('opentype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --bg: #111111;
       --surface: #1c1c1c;
@@ -296,14 +312,55 @@
         z-index: 15;
         pointer-events: none;
         user-select: none;
-        font-size: clamp(4.5rem, min(15vw, 23svh), 18rem);
-        font-weight: 500;
-        line-height: 0.9;
-        letter-spacing: -0.04em;
-        color: rgba(230, 216, 195, 0.085);
+        font-family: 'Cream Cake', 'Georgia', cursive;
+        font-size: clamp(9.5rem, min(28vw, 39svh), 32rem);
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: 0.025em;
+        color: rgba(230, 216, 195, 0.14);
         white-space: nowrap;
-        transform: translate3d(0, 2.5svh, 0);
-        will-change: opacity;
+        transform: translate3d(0, -1.5svh, 0);
+        will-change: transform, opacity;
+      }
+
+      .pc-editorial-watermark-inner {
+        display: inline-block;
+        padding: 0.08em 0.14em;
+        animation:
+          croissantScriptReveal 980ms var(--ease-out) both,
+          croissantScriptFloat 6.5s ease-in-out 980ms infinite;
+        will-change: transform, opacity, clip-path;
+      }
+
+      @keyframes croissantScriptReveal {
+        0% {
+          opacity: 0;
+          clip-path: inset(-12% 105% -12% -8%);
+          transform: translate3d(0, 14px, 0) scale(0.95);
+        }
+        100% {
+          opacity: 1;
+          clip-path: inset(-12% -8% -12% -8%);
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+
+      @keyframes croissantScriptFloat {
+        0%, 100% {
+          transform: translate3d(0, 0, 0);
+        }
+        50% {
+          transform: translate3d(0, -6px, 0);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pc-editorial-watermark-inner {
+          animation: none;
+          clip-path: none;
+          opacity: 1;
+          transform: none;
+        }
       }
 
       .pc-brand-sub {
@@ -1620,7 +1677,7 @@
         <div class="curtain-3d" id="curtain3d" aria-hidden="true">
           <div class="curtain-bg" id="curtainBg"></div>
           <div class="pc-studio-glow" id="pcStudioGlow"></div>
-          <div class="pc-editorial-watermark" id="pcWatermark">CROISSANT</div>
+          <div class="pc-editorial-watermark" id="pcWatermark"><span class="pc-editorial-watermark-inner">Croissant</span></div>
           <img class="splash-unified-backdrop" id="splashBackdrop" src="/static/assets/intro/splash_backdrop.webp?v=1" alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
           <img class="kitchen-table-layer" id="kitchenTable" src="/static/assets/intro/kitchen_table.png?v=1" alt="" width="1600" height="540" decoding="async" />
           <img class="roti-mound roti-mobile-wing roti-mobile-left" id="rotiLeftMobile" src="/static/assets/intro/roti_mobile_left.webp?v=2" alt="" width="559" height="1080" decoding="async" />
@@ -2322,8 +2379,12 @@
           }
         } else {
           if (pcWatermark) {
-            const wmAlpha = Math.max(0, 1 - Math.min(1, Math.max(0, (currentProgress - 0.05) / 0.36)));
-            pcWatermark.style.opacity = wmAlpha.toFixed(3);
+            const wmFade = Math.max(0, 1 - Math.min(1, Math.max(0, (currentProgress - 0.05) / 0.36)));
+            const wmOpacity = Math.min(1, wmFade * (1 + tease * 0.42));
+            const wmParallaxX = -curPtrX * 14 * wmFade;
+            const wmParallaxY = -curPtrY * 8 * wmFade;
+            pcWatermark.style.transform = `translate3d(${wmParallaxX.toFixed(1)}px, calc(-1.5svh + ${wmParallaxY.toFixed(1)}px), 0)`;
+            pcWatermark.style.opacity = wmOpacity.toFixed(3);
           }
           if (pcStudioGlow) {
             const glowBase = Math.max(0, 1 - Math.min(1, Math.max(0, (currentProgress - 0.08) / 0.36)));
