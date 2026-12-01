@@ -233,26 +233,94 @@
       pointer-events: none;
     }
 
-    /* Grounding contact shadow directly beneath the Giant Croissant onto the wooden workbench */
+    /* Grounding studio shadow directly beneath the 3D Croissant */
     .croissant-contact-shadow {
       position: absolute;
-      left: calc(50% - 10vw);
-      bottom: clamp(48px, 6.8svh, 75px);
+      left: 50%;
+      bottom: var(--pc-shadow-bottom, 26svh);
       z-index: 21;
-      width: min(16vw, 190px);
-      height: clamp(16px, 2.2svh, 22px);
+      width: var(--pc-shadow-w, min(38vw, 520px));
+      height: clamp(22px, 3.2svh, 36px);
       transform: translate3d(-50%, 0, 0);
       border-radius: 50%;
       background: radial-gradient(
         ellipse at center,
-        rgba(4, 2, 1, 0.95) 0%,
-        rgba(7, 4, 2, 0.76) 48%,
-        rgba(8, 5, 2, 0.28) 76%,
+        rgba(3, 2, 1, 0.90) 0%,
+        rgba(8, 6, 4, 0.56) 50%,
+        rgba(12, 9, 7, 0.16) 76%,
         transparent 100%
       );
-      filter: blur(8px);
+      filter: blur(14px);
       pointer-events: none;
       will-change: transform, opacity;
+    }
+
+    /* PC-Only Clean Editorial Atelier Backdrop + Ghost Typography */
+    .pc-studio-glow,
+    .pc-editorial-watermark,
+    .pc-brand-sub {
+      display: none;
+    }
+
+    @media (min-width: 769px) {
+      .splash-unified-backdrop,
+      .kitchen-table-layer,
+      .roti-mound {
+        display: none !important;
+      }
+
+      .pc-studio-glow {
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: 12;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse 58% 48% at 50% 52%,
+            rgba(200, 171, 147, 0.105) 0%,
+            rgba(182, 154, 130, 0.062) 28%,
+            rgba(160, 134, 114, 0.025) 56%,
+            rgba(140, 118, 100, 0.006) 80%,
+            transparent 100%
+          );
+        will-change: opacity, transform;
+      }
+
+      .pc-editorial-watermark {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        inset: 0;
+        z-index: 15;
+        pointer-events: none;
+        user-select: none;
+        font-size: clamp(4.5rem, min(15vw, 23svh), 18rem);
+        font-weight: 500;
+        line-height: 0.9;
+        letter-spacing: -0.04em;
+        color: rgba(230, 216, 195, 0.085);
+        white-space: nowrap;
+        transform: translate3d(0, 2.5svh, 0);
+        will-change: opacity;
+      }
+
+      .pc-brand-sub {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 31;
+        pointer-events: none;
+        font-size: clamp(0.75rem, min(0.88vw, 1.45svh), 0.9375rem);
+        font-weight: 400;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(230, 216, 195, 0.62);
+        white-space: nowrap;
+        will-change: transform, opacity;
+      }
     }
 
     /* Unified Photorealistic Bakery Backdrop: unzoomed natural aspect ratio on PC, hidden on mobile */
@@ -426,6 +494,35 @@
     .tear-cue.is-hidden {
       opacity: 0;
       transform: translate(-50%, 10px);
+      pointer-events: none;
+    }
+
+    @media (min-width: 769px) {
+      .tear-cue {
+        bottom: clamp(20px, 3.6svh, 40px);
+        background: rgba(24, 22, 20, 0.72);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(230, 216, 195, 0.16);
+        padding: 11px 24px;
+        pointer-events: auto;
+        cursor: pointer;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        transition:
+          opacity var(--t-med) var(--ease-out),
+          transform var(--t-fast) var(--ease-out),
+          background-color var(--t-fast) var(--ease-out),
+          border-color var(--t-fast) var(--ease-out);
+      }
+
+      .tear-cue:hover {
+        background: rgba(34, 30, 27, 0.86);
+        border-color: rgba(230, 216, 195, 0.34);
+      }
+
+      .tear-cue:active {
+        transform: translateX(-50%) scale(0.97);
+      }
     }
 
     .tear-meter {
@@ -1517,20 +1614,23 @@
       <div class="hero-sticky" id="heroSticky">
         <!-- Flying Re:Bakery title: starts above Giant Croissant, glides to Hero Banner h1 on scroll -->
         <div class="flying-brand-title" id="flyingTitle" aria-hidden="true"><span class="re-accent">Re:</span>Bakery</div>
+        <div class="pc-brand-sub" id="pcBrandSub" aria-hidden="true">Klasifikasi Visual Roti &amp; Pastri</div>
 
-        <!-- Foreground Curtain: Wooden Kitchen Workbench + Photorealistic V-Wings + Giant 3D Croissant -->
+        <!-- Foreground Curtain: PC Editorial Atelier / Mobile Preserved Designs + Giant 3D Croissant -->
         <div class="curtain-3d" id="curtain3d" aria-hidden="true">
           <div class="curtain-bg" id="curtainBg"></div>
+          <div class="pc-studio-glow" id="pcStudioGlow"></div>
+          <div class="pc-editorial-watermark" id="pcWatermark">CROISSANT</div>
           <img class="splash-unified-backdrop" id="splashBackdrop" src="/static/assets/intro/splash_backdrop.webp?v=1" alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
           <img class="kitchen-table-layer" id="kitchenTable" src="/static/assets/intro/kitchen_table.png?v=1" alt="" width="1600" height="540" decoding="async" />
           <img class="roti-mound roti-mobile-wing roti-mobile-left" id="rotiLeftMobile" src="/static/assets/intro/roti_mobile_left.webp?v=2" alt="" width="559" height="1080" decoding="async" />
           <img class="roti-mound roti-mobile-wing roti-mobile-right" id="rotiRightMobile" src="/static/assets/intro/roti_mobile_right.webp?v=2" alt="" width="652" height="1020" decoding="async" />
           <div class="croissant-contact-shadow" id="croissantShadow"></div>
           <canvas id="croissantCanvas"></canvas>
-          <div class="tear-cue" id="tearCue">
+          <button type="button" class="tear-cue" id="tearCue" aria-label="Gulir atau klik untuk merobek croissant">
             <span id="tearCueLabel">Gulir untuk merobek croissant</span>
             <div class="tear-meter"><div class="tear-meter-fill" id="tearMeterFill"></div></div>
-          </div>
+          </button>
         </div>
 
         <!-- Underlying Hero Banner revealed as the Giant Croissant opens -->
@@ -1801,6 +1901,9 @@
     const heroSticky = document.getElementById("heroSticky");
     const curtain3d = document.getElementById("curtain3d");
     const curtainBg = document.getElementById("curtainBg");
+    const pcStudioGlow = document.getElementById("pcStudioGlow");
+    const pcWatermark = document.getElementById("pcWatermark");
+    const pcBrandSub = document.getElementById("pcBrandSub");
     const splashBackdrop = document.getElementById("splashBackdrop");
     const kitchenTable = document.getElementById("kitchenTable");
     const rotiLeftMobile = document.getElementById("rotiLeftMobile");
@@ -1821,6 +1924,7 @@
         curtain3d?.classList.add("is-open");
         if (curtain3d) curtain3d.style.display = "none";
         if (flyingTitle) flyingTitle.style.display = "none";
+        if (pcBrandSub) pcBrandSub.style.display = "none";
         heroTargetTitle?.classList.remove("is-awaiting-flight");
         siteTopbar?.classList.remove("is-curtain-closed");
         if (heroBannerReveal) {
@@ -1930,14 +2034,18 @@
       let leftHalf = null;
       let rightHalf = null;
       let normScale = 1;
+      let modelWorldW = 4.02;
+      let modelWorldH = 2.05;
       let targetProgress = 0;
       let currentProgress = 0;
       let ptrX = 0;
       let ptrY = 0;
       let curPtrX = 0;
       let curPtrY = 0;
+      let hoverCrackTarget = 0;
+      let hoverCrack = 0;
       let modelReady = false;
-      let titleMetrics = { startX: 0, startY: 52, endX: 56, endY: 320, startScale: 1.08 };
+      let titleMetrics = { startX: 0, startY: 52, endX: 56, endY: 320, startScale: 1.08, subX: 0, subY: 132 };
 
       function measureTitleEndpoints() {
         if (!flyingTitle || !heroTargetTitle || !heroSticky) return;
@@ -1950,14 +2058,21 @@
         const w = stickyRect.width || window.innerWidth;
         const h = stickyRect.height || window.innerHeight;
         const naturalW = flyingTitle.offsetWidth || 320;
+        const naturalH = flyingTitle.offsetHeight || 72;
         const sScale = w < 640 ? 1.0 : 1.08;
+        const startY = w < 640
+          ? Math.max(28, Math.min(h * 0.065, 64))
+          : Math.max(22, Math.min(h * 0.056, 52));
+        const subW = pcBrandSub?.offsetWidth || 260;
 
         titleMetrics = {
           startX: Math.max(16, (w - naturalW * sScale) * 0.5),
-          startY: Math.max(28, Math.min(h * 0.065, 64)),
+          startY,
           endX: targetRect.left - stickyRect.left,
           endY: targetRect.top - stickyRect.top,
           startScale: sScale,
+          subX: Math.max(16, (w - subW) * 0.5),
+          subY: startY + naturalH * sScale + Math.max(8, h * 0.012),
         };
       }
 
@@ -1996,24 +2111,38 @@
             pivot.position.set(0, shiftY10px, 0);
           }
         } else {
-          // Versi PC / Desktop:
-          // camZ 8.0, pivot scale 0.70 (70% size)
-          // Geser posisi roti agak ke kiri 10% (10% of total visible screen width in world space)
+          // Versi PC / Desktop: Adaptive Fit-to-Viewport di semua ukuran & aspek rasio monitor
           const camZ = 8.0;
           camera.position.set(0, 0.04, camZ);
           const halfWorldH = camZ * Math.tan(vFovRad * 0.5);
           const halfWorldW = halfWorldH * aspect;
-          pivot.scale.setScalar(0.70);
-          const shiftLeft10Pct = -(halfWorldW * 2) * 0.10; // -10% of screen width
-          pivot.position.set(shiftLeft10Pct, -halfWorldH * 0.42, 0);
+          const visibleW = halfWorldW * 2;
+          const visibleH = halfWorldH * 2;
+
+          const scaleByW = (visibleW * 0.50) / Math.max(1, modelWorldW);
+          const scaleByH = (visibleH * 0.42) / Math.max(1, modelWorldH);
+          const pcScale = Math.min(scaleByW, scaleByH);
+          pivot.scale.setScalar(pcScale);
+
+          const pcPivotY = -halfWorldH * 0.04;
+          pivot.position.set(0, pcPivotY, 0);
+
+          if (curtain3d) {
+            const projectedW = ((modelWorldW * pcScale) / visibleW) * w;
+            const bottomWorldY = pcPivotY - (modelWorldH * pcScale * 0.5);
+            const bottomFrac = (bottomWorldY - camera.position.y + halfWorldH) / visibleH;
+            const shadowBottomPx = Math.max(76, bottomFrac * h - 18);
+            curtain3d.style.setProperty("--pc-shadow-w", `${Math.round(projectedW * 0.84)}px`);
+            curtain3d.style.setProperty("--pc-shadow-bottom", `${Math.round(shadowBottomPx)}px`);
+          }
         }
 
+        if (tearCueLabel && !lastCueTorn) {
+          tearCueLabel.textContent = w <= 768
+            ? "Gulir untuk merobek croissant"
+            : "Gulir atau klik untuk merobek croissant";
+        }
         measureTitleEndpoints();
-      }
-
-      resizeScene();
-      if (document.fonts?.ready) {
-        document.fonts.ready.then(measureTitleEndpoints);
       }
 
       let rafId = null;
@@ -2024,6 +2153,11 @@
       let lastClosed = null;
       let lastDocked = null;
       let lastLanded = null;
+
+      resizeScene();
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(measureTitleEndpoints);
+      }
 
       function scheduleFrame() {
         needsRender = true;
@@ -2052,12 +2186,40 @@
 
       if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
         window.addEventListener("pointermove", (e) => {
-          if (currentProgress >= 0.85) return;
+          if (currentProgress >= 0.85) {
+            hoverCrackTarget = 0;
+            heroCanvas.style.cursor = "";
+            return;
+          }
           ptrX = (e.clientX / window.innerWidth - 0.5) * 2;
           ptrY = (e.clientY / window.innerHeight - 0.5) * 2;
+          const overCenter = window.innerWidth > 768 && currentProgress < 0.12 && Math.abs(ptrX) < 0.34 && ptrY > -0.28 && ptrY < 0.34;
+          hoverCrackTarget = overCenter ? 1 : 0;
+          if (window.innerWidth > 768) {
+            heroCanvas.style.cursor = overCenter ? "pointer" : "";
+          }
+          scheduleFrame();
+        }, { passive: true });
+        document.addEventListener("pointerleave", () => {
+          hoverCrackTarget = 0;
+          heroCanvas.style.cursor = "";
           scheduleFrame();
         }, { passive: true });
       }
+
+      function openCurtainSmoothly() {
+        if (window.innerWidth <= 768 || currentProgress > 0.90) return;
+        const scrollable = Math.max(1, heroStage.offsetHeight - window.innerHeight);
+        const targetY = heroStage.offsetTop + scrollable;
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      }
+
+      tearCue?.addEventListener("click", openCurtainSmoothly);
+      curtain3d?.addEventListener("click", (e) => {
+        if (window.innerWidth > 768 && currentProgress < 0.15 && hoverCrackTarget > 0) {
+          openCurtainSmoothly();
+        }
+      });
 
       const loader = new GLTFLoader();
       loader.load(
@@ -2068,6 +2230,8 @@
           const center = box.getCenter(new THREE.Vector3());
           const size = box.getSize(new THREE.Vector3());
           normScale = 4.02 / Math.max(size.x, size.y, size.z, 0.001);
+          modelWorldW = size.x * normScale;
+          modelWorldH = size.y * normScale;
 
           model.position.sub(center);
           const holder = new THREE.Group();
@@ -2080,7 +2244,7 @@
 
           modelReady = true;
           heroCanvas.classList.add("is-ready");
-          measureTitleEndpoints();
+          resizeScene();
           updateScroll();
           scheduleFrame();
         },
@@ -2088,6 +2252,7 @@
         () => {
           curtain3d.style.display = "none";
           if (flyingTitle) flyingTitle.style.display = "none";
+          if (pcBrandSub) pcBrandSub.style.display = "none";
           heroTargetTitle?.classList.remove("is-awaiting-flight");
           siteTopbar?.classList.remove("is-curtain-closed");
           heroBannerReveal.style.opacity = "1";
@@ -2102,16 +2267,19 @@
         const dProg = targetProgress - currentProgress;
         const dPtrX = ptrX - curPtrX;
         const dPtrY = ptrY - curPtrY;
+        const dHover = hoverCrackTarget - hoverCrack;
 
         currentProgress += dProg * 0.14;
         curPtrX += dPtrX * 0.08;
         curPtrY += dPtrY * 0.08;
+        hoverCrack += dHover * 0.12;
 
-        const settled = Math.abs(dProg) < 0.0004 && Math.abs(dPtrX) < 0.0006 && Math.abs(dPtrY) < 0.0006;
+        const settled = Math.abs(dProg) < 0.0004 && Math.abs(dPtrX) < 0.0006 && Math.abs(dPtrY) < 0.0006 && Math.abs(dHover) < 0.001;
         if (settled) {
           currentProgress = targetProgress;
           curPtrX = ptrX;
           curPtrY = ptrY;
+          hoverCrack = hoverCrackTarget;
         }
 
         const tearRaw = Math.min(1, Math.max(0, currentProgress / 0.72));
@@ -2123,39 +2291,50 @@
         const sideEase = sideExitT * sideExitT * (3 - 2 * sideExitT);
         const sideAlpha = Math.max(0, 1 - sideExitT * 1.15);
         const isMobileView = window.innerWidth <= 768;
+        const crackFade = 1 - Math.min(1, tearRaw * 3.5);
+        const tease = (!isMobileView && hoverCrack > 0.001) ? hoverCrack * crackFade : 0;
 
-        // On PC & Mobile Design 2: Splash backdrop slides downwards on scroll
-        // On Mobile Design 1: Kitchen table drops, and mobile V-wings separate cleanly outward (78582c2)
-        if (isMobileView && mobileDesignChoice === 1) {
-          if (kitchenTable) {
-            const tableDrop = sideEase * 150;
-            kitchenTable.style.transform = `translate3d(-50%, ${tableDrop.toFixed(1)}px, 0)`;
-            kitchenTable.style.opacity = (sideAlpha * 0.96).toFixed(3);
-          }
-          const lx = -sideEase * (window.innerWidth * 0.62 + 260) - curPtrX * 10 * (1 - sideExitT);
-          const rx = sideEase * (window.innerWidth * 0.62 + 260) - curPtrX * 10 * (1 - sideExitT);
-          const ly = sideEase * 14 - curPtrY * 5 * (1 - sideExitT);
-          const ry = sideEase * 14 - curPtrY * 5 * (1 - sideExitT);
-          if (rotiLeftMobile) {
-            rotiLeftMobile.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0) rotate(${(-sideEase * 5).toFixed(2)}deg)`;
-            rotiLeftMobile.style.opacity = sideAlpha.toFixed(3);
-          }
-          if (rotiRightMobile) {
-            rotiRightMobile.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) rotate(${(sideEase * 5).toFixed(2)}deg)`;
-            rotiRightMobile.style.opacity = sideAlpha.toFixed(3);
-          }
-        } else {
-          if (splashBackdrop) {
-            const dropY = sideEase * (isMobileView ? 280 : 380) + curPtrY * 6 * (1 - sideExitT);
+        // Mobile Design 1 & Mobile Design 2 preserved strictly intact
+        // PC uses clean studio glow + static ghost CROISSANT watermark
+        if (isMobileView) {
+          if (mobileDesignChoice === 1) {
+            if (kitchenTable) {
+              const tableDrop = sideEase * 150;
+              kitchenTable.style.transform = `translate3d(-50%, ${tableDrop.toFixed(1)}px, 0)`;
+              kitchenTable.style.opacity = (sideAlpha * 0.96).toFixed(3);
+            }
+            const lx = -sideEase * (window.innerWidth * 0.62 + 260) - curPtrX * 10 * (1 - sideExitT);
+            const rx = sideEase * (window.innerWidth * 0.62 + 260) - curPtrX * 10 * (1 - sideExitT);
+            const ly = sideEase * 14 - curPtrY * 5 * (1 - sideExitT);
+            const ry = sideEase * 14 - curPtrY * 5 * (1 - sideExitT);
+            if (rotiLeftMobile) {
+              rotiLeftMobile.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0) rotate(${(-sideEase * 5).toFixed(2)}deg)`;
+              rotiLeftMobile.style.opacity = sideAlpha.toFixed(3);
+            }
+            if (rotiRightMobile) {
+              rotiRightMobile.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) rotate(${(sideEase * 5).toFixed(2)}deg)`;
+              rotiRightMobile.style.opacity = sideAlpha.toFixed(3);
+            }
+          } else if (splashBackdrop) {
+            const dropY = sideEase * 280 + curPtrY * 6 * (1 - sideExitT);
             splashBackdrop.style.transform = `translate3d(-50%, ${dropY.toFixed(1)}px, 0)`;
             splashBackdrop.style.opacity = sideAlpha.toFixed(3);
+          }
+        } else {
+          if (pcWatermark) {
+            const wmAlpha = Math.max(0, 1 - Math.min(1, Math.max(0, (currentProgress - 0.05) / 0.36)));
+            pcWatermark.style.opacity = wmAlpha.toFixed(3);
+          }
+          if (pcStudioGlow) {
+            const glowBase = Math.max(0, 1 - Math.min(1, Math.max(0, (currentProgress - 0.08) / 0.36)));
+            pcStudioGlow.style.opacity = Math.min(1, glowBase * (0.88 + tease * 0.35)).toFixed(3);
           }
         }
 
         if (croissantShadow) {
           const shadowAlpha = Math.max(0, 1 - tearRaw * 2.2);
-          const shadowScale = 1 + tearEase * 0.25;
-          const shadowDrop = (isMobileView && mobileDesignChoice === 1) ? 0 : sideEase * 220;
+          const shadowScale = 1 + tearEase * 0.25 + tease * 0.04;
+          const shadowDrop = (isMobileView && mobileDesignChoice === 2) ? sideEase * 220 : 0;
           croissantShadow.style.transform = `translate3d(-50%, ${shadowDrop.toFixed(1)}px, 0) scale(${shadowScale.toFixed(3)})`;
           croissantShadow.style.opacity = shadowAlpha.toFixed(3);
         }
@@ -2178,18 +2357,27 @@
           }
         }
 
+        if (pcBrandSub && !isMobileView) {
+          const subFade = Math.max(0, 1 - Math.min(1, Math.max(0, currentProgress / 0.18)));
+          pcBrandSub.style.transform = `translate3d(${titleMetrics.subX.toFixed(2)}px, ${titleMetrics.subY.toFixed(2)}px, 0)`;
+          pcBrandSub.style.opacity = subFade.toFixed(3);
+        }
+
         if (modelReady && leftHalf && rightHalf) {
-          const worldSpanHalf = tearEase * 4.55;
+          const spanMax = isMobileView ? 4.55 : 5.65;
+          const worldSpanHalf = tearEase * spanMax + tease * 0.14;
           const localTravel = worldSpanHalf / normScale;
           leftHalf.position.x = -localTravel;
           rightHalf.position.x = localTravel;
 
-          const peelYaw = Math.min(0.96, tearRaw * 1.38);
-          const peelRoll = tearEase * 0.22;
+          const peelYaw = Math.min(0.96, tearRaw * 1.38) + tease * 0.08;
+          const peelRoll = tearEase * 0.22 + tease * 0.025;
           leftHalf.rotation.y = -peelYaw;
           rightHalf.rotation.y = peelYaw;
           leftHalf.rotation.z = peelRoll;
           rightHalf.rotation.z = -peelRoll;
+
+          tearRakeLight.intensity = 1.05 + tease * 1.15;
 
           pivot.rotation.x = 0.04 + curPtrY * 0.04;
           pivot.rotation.y = -0.01 + curPtrX * 0.05;
@@ -2211,7 +2399,9 @@
         }
 
         if (curtain3d) {
-          const canvasAlpha = Math.max(0, 1 - Math.min(1, Math.max(0, (currentProgress - 0.60) / 0.12)));
+          const fadeStart = isMobileView ? 0.60 : 0.46;
+          const fadeDur = isMobileView ? 0.12 : 0.18;
+          const canvasAlpha = Math.max(0, 1 - Math.min(1, Math.max(0, (currentProgress - fadeStart) / fadeDur)));
           curtain3d.style.opacity = canvasAlpha.toFixed(3);
           const isOpen = currentProgress > 0.42;
           if (isOpen !== lastOpen) {
@@ -2229,7 +2419,7 @@
           lastCueTorn = cueTorn;
           tearCueLabel.textContent = cueTorn
             ? "Croissant terobek, membuka Hero Banner..."
-            : "Gulir untuk merobek croissant";
+            : (isMobileView ? "Gulir untuk merobek croissant" : "Gulir atau klik untuk merobek croissant");
         }
         const cueHidden = currentProgress > 0.38;
         if (cueHidden !== lastCueHidden) {
