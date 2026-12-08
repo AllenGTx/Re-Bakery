@@ -6,7 +6,7 @@ _BACKEND_DIR = Path(__file__).resolve().parent
 if str(_BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(_BACKEND_DIR))
 
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -80,6 +80,7 @@ def health_check():
     return {
         "status": "ok",
         "model_loaded": engine is not None,
+        "detector_loaded": bool(engine and engine.detector_session is not None),
         "architecture": engine.architecture if engine else None,
         "upload_threshold": UPLOAD_CONFIDENCE_THRESHOLD,
         "camera_threshold": CAMERA_CONFIDENCE_THRESHOLD,
@@ -87,33 +88,43 @@ def health_check():
     }
 
 @app.post("/api/predict")
-async def predict_image(file: UploadFile = File(...)):
-    """Mode 1: Prediksi dari upload file gambar"""
+async def predict_image(
+    file: UploadFile = File(...),
+    mode: str = Query("classification", pattern="^(classification|detection|fusion)$")
+):
+    """Prediksi dari upload file gambar (classification | detection | fusion)"""
     try:
         engine = get_engine()
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Model belum dimuat: {e}")
     
-    if not file.content_type.startswith("image/"):
+    if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File yang diunggah harus berupa gambar.")
 
     try:
         contents = await file.read()
-        result = engine.predict(contents, threshold=UPLOAD_CONFIDENCE_THRESHOLD)
+        if len(contents) > 10 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="Ukuran gambar maksimal 10 MB.")
+        result = engine.predict_by_mode(contents, mode=mode, threshold=UPLOAD_CONFIDENCE_THRESHOLD)
         return {
             "success": True,
             "filename": file.filename,
             **result
         }
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Gagal memproses gambar: {str(e)}")
 
 class Base64FrameRequest(BaseModel):
     image_base64: str
+    mode: str = "classification"
 
 @app.post("/api/predict-frame")
 async def predict_frame(payload: Base64FrameRequest):
-    """Mode 2: Prediksi dari frame webcam realtime (base64 string)"""
+    """Prediksi dari frame webcam realtime (classification | detection | fusion)"""
     try:
         engine = get_engine()
     except Exception as e:
@@ -125,11 +136,18 @@ async def predict_frame(payload: Base64FrameRequest):
             data = data.split(",")[1]
         
         image_bytes = base64.b64decode(data)
-        result = engine.predict(image_bytes, threshold=CAMERA_CONFIDENCE_THRESHOLD)
+        result = engine.predict_by_mode(
+            image_bytes,
+            mode=payload.mode,
+            threshold=CAMERA_CONFIDENCE_THRESHOLD,
+            det_conf_override=0.35,
+        )
         return {
             "success": True,
             **result
         }
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Gagal memproses frame: {str(e)}")
 

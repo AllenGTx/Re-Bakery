@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Re:Bakery - Klasifikasi Visual Roti dan Pastri</title>
   <link rel="icon" type="image/png" href="/static/assets/logo_croissant.png?v=11" />
+  <link rel="preload" href="/static/assets/croissant_split.glb?v=7" as="fetch" crossorigin />
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" />
   <script>document.documentElement.classList.add("js");</script>
@@ -65,6 +66,73 @@
       --t-fast: 150ms;
       --t-med: 280ms;
       --t-slow: 520ms;
+    }
+
+    :root[data-ai-mode="detection"] {
+      --accent: #d97706;
+      --accent-strong: #f59e0b;
+    }
+
+    :root[data-ai-mode="fusion"] {
+      --accent: #c2410c;
+      --accent-strong: #ea580c;
+    }
+
+    .mode-switcher {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface-alt);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px !important;
+      overflow: hidden;
+      padding: 4px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+    .mode-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      background: var(--accent);
+      border-radius: 999px !important;
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s ease;
+      z-index: 0;
+    }
+    #modeSwitcher .mode-btn, #camModeSwitcher .mode-btn {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent !important;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 8px 6px;
+      text-align: center;
+      justify-content: center;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.25s ease, font-weight 0.2s ease;
+      white-space: nowrap;
+    }
+    #modeSwitcher .mode-btn.is-active, #camModeSwitcher .mode-btn.is-active {
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+    .preview-slot { position: relative; }
+    .det-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      animation: detPop 0.22s ease-out;
+    }
+    @keyframes detPop {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     *, *::before, *::after {
@@ -689,6 +757,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      resize: vertical;
+      overflow: hidden;
+      min-height: 380px;
+      max-height: 85vh;
     }
 
     .falling-croissant {
@@ -1047,6 +1119,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      resize: vertical;
+      overflow: hidden;
+      min-height: 380px;
+      max-height: 85vh;
     }
 
     .winner-thumb img {
@@ -1178,6 +1254,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      resize: vertical;
+      overflow: hidden;
+      min-height: 380px;
+      max-height: 85vh;
     }
 
     #cameraVideo {
@@ -1728,6 +1808,13 @@
             <span class="status-tag" id="fileStatus">Belum ada file</span>
           </div>
 
+          <div class="mode-switcher" id="modeSwitcher" role="tablist" aria-label="Mode AI">
+            <div class="mode-thumb" id="modeThumb"></div>
+            <button type="button" class="mode-btn is-active" data-mode="classification" role="tab" aria-selected="true">Classification</button>
+            <button type="button" class="mode-btn" data-mode="detection" role="tab" aria-selected="false">Detection</button>
+            <button type="button" class="mode-btn" data-mode="fusion" role="tab" aria-selected="false">Fusion</button>
+          </div>
+
           <div class="dropzone" id="dropzone">
             <input class="file-input" id="fileInput" type="file" accept="image/*" aria-label="Pilih file foto roti atau pastri" />
             <button class="clear-photo-btn" id="clearBtn" type="button" aria-label="Hapus foto yang dipilih">
@@ -1782,7 +1869,7 @@
 
             <div class="unclassified-note" id="unclassifiedBox">
               <strong>Tidak Terklasifikasi</strong>
-              <span id="unclassifiedText">Skor berada di bawah ambang batas 32%. Objek kemungkinan berada di luar 8 kelas terlatih. Nantinya cadangan API LLM Vision akan membantu menjelaskan kemungkinan objek ini.</span>
+              <span id="unclassifiedText">Skor berada di bawah ambang batas 32%. Objek kemungkinan berada di luar 8 kelas terlatih atau sudut foto terlalu jauh.</span>
             </div>
 
             <div>
@@ -1799,8 +1886,16 @@
           <span class="status-tag tabular">Ambang batas 40%</span>
         </div>
 
+        <div class="mode-switcher" id="camModeSwitcher" role="tablist" aria-label="Mode AI Kamera">
+          <div class="mode-thumb" id="camModeThumb"></div>
+          <button type="button" class="mode-btn is-active" data-mode="classification" role="tab" aria-selected="true">Classification</button>
+          <button type="button" class="mode-btn" data-mode="detection" role="tab" aria-selected="false">Detection</button>
+          <button type="button" class="mode-btn" data-mode="fusion" role="tab" aria-selected="false">Fusion</button>
+        </div>
+
         <div class="camera-stage" id="cameraStage">
           <video id="cameraVideo" autoplay playsinline muted></video>
+          <canvas id="cameraOverlay" class="det-overlay" style="z-index: 4;"></canvas>
           <div class="camera-guide" id="cameraGuide" aria-hidden="true"></div>
 
           <div class="camera-idle" id="cameraIdle">
@@ -1925,7 +2020,7 @@
       <div class="notes-grid">
         <article class="note-block" data-reveal>
           <h3>Model ConvNeXt-Tiny &amp; Dataset Foto Asli</h3>
-          <p>Ditenagai arsitektur deep learning ConvNeXt-Tiny dalam format ONNX yang dilatih langsung menggunakan dataset foto asli roti dan pastri dari berbagai sudut serta kondisi pencahayaan nyata.</p>
+          <p>Menggabungkan dua mesin AI dalam format ONNX: <strong>ConvNeXt-Tiny</strong> untuk klasifikasi tekstur detail, <strong>YOLO11s</strong> untuk deteksi kotak multi-objek secara real-time, dan mode <strong>Fusion</strong> yang memadukan keduanya untuk verifikasi paling akurat dari berbagai sudut serta pencahayaan nyata.</p>
         </article>
         <article class="note-block" data-reveal>
           <h3>Deteksi Instan dari Foto &amp; Kamera</h3>
@@ -2639,15 +2734,25 @@
       fileStatus.classList.toggle("is-warn", !recognized);
 
       if (recognized) {
-        winnerKicker.textContent = "Teridentifikasi sebagai kelas terlatih";
-        winnerName.textContent = formatLabel(top.class);
-        unclassifiedBox.style.display = "none";
-        top3Label.textContent = "Tiga Kelas Teratas";
+        const counts = data.counts || {};
+        const countEntries = Object.entries(counts);
+        if ((data.mode === "fusion" && data.show_classification === false) || (data.mode === "detection" && countEntries.length > 1)) {
+          winnerKicker.textContent = "Objek berbeda-beda — deteksi per objek";
+          winnerName.textContent = countEntries.map(([k, v]) => `${formatLabel(k)} ×${v}`).join(", ");
+          unclassifiedText.textContent = data.message || "Terdeteksi beberapa jenis roti berbeda — menampilkan hasil deteksi per objek.";
+          unclassifiedBox.style.display = data.mode === "fusion" ? "block" : "none";
+          top3Label.textContent = `Total ${data.detections?.length || 0} Objek Terdeteksi`;
+        } else {
+          winnerKicker.textContent = "Teridentifikasi sebagai kelas terlatih";
+          winnerName.textContent = formatLabel(top.class);
+          unclassifiedBox.style.display = "none";
+          top3Label.textContent = "Tiga Kelas Teratas";
+        }
       } else {
         winnerKicker.textContent = "Di luar delapan kategori";
         winnerName.textContent = "Tidak Terklasifikasi";
         const baseMsg = data.message ? `${data.message} ` : "";
-        unclassifiedText.textContent = `${baseMsg}Skor tertinggi (${top.confidence}%) berada di bawah ambang batas ${data.threshold || 32}%. Nantinya cadangan API LLM Vision akan membantu menjelaskan kemungkinan objek ini.`;
+        unclassifiedText.textContent = `${baseMsg}Skor tertinggi (${top.confidence}%) berada di bawah ambang batas ${data.threshold || 32}%. Pastikan objek terlihat jelas atau coba mode lain.`;
         unclassifiedBox.style.display = "block";
         top3Label.textContent = "Kemiripan Terdekat (Di Bawah Ambang Batas)";
       }
@@ -2705,12 +2810,15 @@
       try {
         const fd = new FormData();
         fd.append("file", file);
-        const res = await fetch("/api/predict", { method: "POST", body: fd });
+        const res = await fetch(`/api/predict?mode=${encodeURIComponent(window.reBakeryMode || "classification")}`, { method: "POST", body: fd, signal: window.reBakeryAbort?.signal });
         if (!res.ok) {
           throw new Error(`Permintaan ditolak server (${res.status}).`);
         }
         const data = await res.json();
         renderPrediction(data);
+        if (typeof window.drawDetectionsOnPreview === "function") {
+          window.drawDetectionsOnPreview(data.detections || []);
+        }
       } catch (err) {
         setUploadState("empty");
         latencyTag.textContent = "Gagal";
@@ -2800,28 +2908,46 @@
       try {
         const vw = cameraVideo.videoWidth;
         const vh = cameraVideo.videoHeight;
-        const side = Math.min(vw, vh) * 0.56;
-        const sx = (vw - side) / 2;
-        const sy = (vh - side) / 2;
-        const ctx = captureCanvas.getContext("2d");
-        ctx.drawImage(cameraVideo, sx, sy, side, side, 0, 0, 224, 224);
+        const mode = window.reBakeryMode || "classification";
+        if (mode === "classification") {
+          const side = Math.min(vw, vh) * 0.56;
+          const sx = (vw - side) / 2;
+          const sy = (vh - side) / 2;
+          captureCanvas.width = 224;
+          captureCanvas.height = 224;
+          captureCanvas.getContext("2d").drawImage(cameraVideo, sx, sy, side, side, 0, 0, 224, 224);
+        } else {
+          captureCanvas.width = 640;
+          captureCanvas.height = Math.round(640 * (vh / Math.max(1, vw)));
+          captureCanvas.getContext("2d").drawImage(cameraVideo, 0, 0, captureCanvas.width, captureCanvas.height);
+        }
 
         const dataUrl = captureCanvas.toDataURL("image/jpeg", 0.82);
         const res = await fetch("/api/predict-frame", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image_base64: dataUrl })
+          body: JSON.stringify({ image_base64: dataUrl, mode })
         });
         if (!res.ok) return;
 
         const data = await res.json();
         const top = data.prediction || { class: "-", confidence: 0 };
         const recognized = data.is_recognized !== false;
+        const counts = data.counts || {};
+        const countEntries = Object.entries(counts);
+
+        if (typeof window.drawCameraDetections === "function") {
+          window.drawCameraDetections(mode === "classification" ? [] : (data.detections || []));
+        }
 
         cameraHud.style.display = "flex";
         if (recognized) {
           hudDot.className = "dot-indicator is-live";
-          hudClass.textContent = formatLabel(top.class);
+          if (mode !== "classification" && countEntries.length > 0) {
+            hudClass.textContent = countEntries.map(([k, v]) => `${formatLabel(k)} ×${v}`).join(", ");
+          } else {
+            hudClass.textContent = formatLabel(top.class);
+          }
           hudBar.style.width = `${Math.min(100, top.confidence)}%`;
           hudBar.style.background = "var(--accent-strong)";
           hudPct.textContent = `${top.confidence}%`;
@@ -2851,12 +2977,12 @@
         });
         cameraVideo.srcObject = camStream;
         cameraVideo.style.display = "block";
-        cameraGuide.style.display = "block";
+        cameraGuide.style.display = (window.reBakeryMode || "classification") === "classification" ? "block" : "none";
         cameraIdle.style.display = "none";
         startCamBtn.textContent = "Hentikan Kamera";
         camStateDot.className = "dot-indicator is-live";
-        camStateText.textContent = "Aktif (~350 ms)";
-        camTimer = setInterval(captureAndPredict, 350);
+        camStateText.textContent = "Aktif (~450 ms)";
+        camTimer = setInterval(captureAndPredict, 450);
       } catch (err) {
         showCameraError(`Izin kamera ditolak atau perangkat tidak ditemukan (${err.message}).`);
       }
@@ -3088,6 +3214,147 @@
     } else {
       initWordScrollReveal();
     }
+
+    (function initThreeModes() {
+      const modes = ["classification", "detection", "fusion"];
+      window.reBakeryMode = "classification";
+      window.reBakeryAbort = new AbortController();
+
+      function syncModeUI(mode) {
+        if (!mode || mode === window.reBakeryMode) return;
+        window.reBakeryAbort.abort();
+        window.reBakeryAbort = new AbortController();
+        window.reBakeryMode = mode;
+        document.getElementById("clearBtn")?.click();
+        document.documentElement.dataset.aiMode = mode;
+        const idx = modes.indexOf(mode);
+
+        [
+          ["modeSwitcher", "modeThumb"],
+          ["camModeSwitcher", "camModeThumb"]
+        ].forEach(([swId, thId]) => {
+          const sw = document.getElementById(swId);
+          const th = document.getElementById(thId);
+          if (!sw || !th) return;
+          th.style.transform = `translateX(${idx * 100}%)`;
+          sw.querySelectorAll(".mode-btn").forEach((b) => {
+            const active = b.dataset.mode === mode;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+        });
+
+        const guide = document.getElementById("cameraGuide");
+        const camActive = document.getElementById("cameraVideo")?.style.display === "block";
+        if (guide) guide.style.display = (mode === "classification" && camActive) ? "block" : "none";
+        if (mode === "classification" && typeof window.drawCameraDetections === "function") {
+          window.drawCameraDetections([]);
+        }
+      }
+
+      ["modeSwitcher", "camModeSwitcher"].forEach((swId) => {
+        const sw = document.getElementById(swId);
+        if (!sw) return;
+        sw.querySelectorAll(".mode-btn").forEach((btn) => {
+          btn.addEventListener("click", () => syncModeUI(btn.dataset.mode));
+        });
+      });
+
+      let lastCamDets = [];
+      let camMissCount = 0;
+
+      window.drawCameraDetections = function (detections) {
+        const stage = document.getElementById("cameraStage");
+        const video = document.getElementById("cameraVideo");
+        const canvas = document.getElementById("cameraOverlay");
+        if (!stage || !video || !canvas) return;
+        const w = video.clientWidth || stage.clientWidth || 640;
+        const h = video.clientHeight || stage.clientHeight || 480;
+        if (canvas.width !== w) canvas.width = w;
+        if (canvas.height !== h) canvas.height = h;
+        const ctx = canvas.getContext("2d");
+
+        if (detections && detections.length > 0) {
+          lastCamDets = detections;
+          camMissCount = 0;
+        } else if (window.reBakeryMode !== "classification" && camMissCount < 2 && lastCamDets.length > 0) {
+          camMissCount++;
+          detections = lastCamDets;
+        } else {
+          lastCamDets = [];
+          camMissCount = 0;
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        if (!detections || detections.length === 0) return;
+
+        detections.forEach((d) => {
+          const [nx1, ny1, nx2, ny2] = d.box || [0, 0, 0, 0];
+          const x1 = nx1 * w, y1 = ny1 * h, bw = (nx2 - nx1) * w, bh = (ny2 - ny1) * h;
+          const color = d.disagree ? "#f59e0b" : "#22c55e";
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x1, y1, bw, bh);
+
+          const text = `${d.label} ${Math.round(d.confidence)}%`;
+          ctx.font = "600 13px Switzer, system-ui, sans-serif";
+          const tw = ctx.measureText(text).width + 12;
+          const ly = y1 < 26 ? y1 + 2 : y1 - 24;
+          ctx.fillStyle = color;
+          ctx.fillRect(x1, ly, tw, 22);
+          ctx.fillStyle = "#111111";
+          ctx.fillText(text, x1 + 6, ly + 15);
+        });
+      };
+
+      window.drawDetectionsOnPreview = function (detections) {
+        const slot = document.getElementById("previewSlot");
+        if (!slot) return;
+        const old = slot.querySelector(".det-overlay");
+        if (old) old.remove();
+        if (!detections || detections.length === 0) return;
+
+        const img = slot.querySelector("img");
+        const sw = slot.clientWidth || 320;
+        const sh = slot.clientHeight || 240;
+        let dw = sw, dh = sh, ox = 0, oy = 0;
+        if (img && img.naturalWidth && img.naturalHeight) {
+          const scale = Math.min(sw / img.naturalWidth, sh / img.naturalHeight);
+          dw = Math.round(img.naturalWidth * scale);
+          dh = Math.round(img.naturalHeight * scale);
+          ox = Math.round((sw - dw) / 2);
+          oy = Math.round((sh - dh) / 2);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.className = "det-overlay";
+        canvas.style.left = `${ox}px`;
+        canvas.style.top = `${oy}px`;
+        canvas.style.width = `${dw}px`;
+        canvas.style.height = `${dh}px`;
+        canvas.width = dw;
+        canvas.height = dh;
+        const ctx = canvas.getContext("2d");
+
+        detections.forEach((d) => {
+          const [nx1, ny1, nx2, ny2] = d.box || [0, 0, 0, 0];
+          const x1 = nx1 * dw, y1 = ny1 * dh, bw = (nx2 - nx1) * dw, bh = (ny2 - ny1) * dh;
+          const color = d.disagree ? "#f59e0b" : "#22c55e";
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(x1, y1, bw, bh);
+
+          const text = `${d.label} ${Math.round(d.confidence)}%`;
+          ctx.font = "600 12px Switzer, system-ui, sans-serif";
+          const tw = ctx.measureText(text).width + 10;
+          const ly = y1 < 24 ? y1 + 2 : y1 - 22;
+          ctx.fillStyle = color;
+          ctx.fillRect(x1, ly, tw, 20);
+          ctx.fillStyle = "#111111";
+          ctx.fillText(text, x1 + 5, ly + 14);
+        });
+        slot.appendChild(canvas);
+      };
+    })();
   </script>
 </body>
 </html>
